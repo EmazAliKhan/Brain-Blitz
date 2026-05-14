@@ -1,0 +1,109 @@
+1|What has to be broken before you can use it?|Kitchen.|AN EGG|A GLASS|A DOOR|A SECRET|0|100
+2|I’m full of holes but still hold water. What am I?|Bathroom.|A BUCKET|A SPONGE|A NET|A CLOTH|1|100
+3|What can travel around the world while staying in one spot?|Post Office.|A PLANE|A SHIP|A STAMP|A CLOUD|2|100
+4|What has one eye but can’t see?|Tailoring.|A BUTTON|A STORM|A HOLE|A NEEDLE|3|100
+5|What gets wetter the more it dries?|Bathroom.|A TOWEL|RAIN|RIVER|CLOUD|0|100
+6|What has hands but cannot clap?|Living Room.|A ROBOT|A CLOCK|A STATUE|A WATCH|1|100
+7|What has a neck but no head?|Kitchen.|A SHIRT|A TREE|A BOTTLE|A GUITAR|2|100
+8|What has legs but doesn’t walk?|Dining Room.|A DOG|A BED|A TABLE|A CHAIR|2|100
+9|What can you catch but not throw?|Hospital.|A COLD|A BALL|A FISH|A DREAM|0|100
+10|What goes up but never comes down?|Life.|SMOKE|YOUR AGE|A BALLOON|TEMP|1|100
+
+11|What has many teeth but cannot bite?|Bathroom.|DOG|SHARK|A COMB|ZIPPER|2|100
+12|What runs but never walks?|Nature.|PERSON|CLOCK|CAR|RIVER|3|100
+13|What has a face and two hands but no legs?|Wall.|CLOCK|PERSON|MASK|ROBOT|0|100
+14|What gets bigger the more you take away?|Ground.|BOX|HOLE|BAG|ROOM|1|100
+15|What has words but never speaks?|Library.|PHONE|PERSON|BOOK|SIGN|2|100
+16|What can fill a room but takes no space?|Physics.|AIR|WATER|SOUND|LIGHT|3|100
+17|What is always in front but unseen?|Time.|FUTURE|PAST|AIR|SHADOW|0|100
+18|What has a thumb and fingers but is not alive?|Clothing.|HAND|GLOVE|ROBOT|TOOL|1|100
+19|What has an eye but cannot see?|Weather.|NEEDLE|CAMERA|HURRICANE|PERSON|2|100
+20|What breaks when spoken?|Silence.|GLASS|AIR|VOICE|SILENCE|3|100
+
+21|What has a heart that doesn’t beat?|Card Game.|CARD|STONE|MACHINE|TOY|0|100
+22|What has a ring but no finger?|Communication.|WATCH|PHONE|BELL|DOOR|1|100
+23|What can you hear but not see?|Sound.|LIGHT|WIND|SOUND|AIR|2|100
+24|What begins with T ends with T and has T in it?|Kitchen.|TEST|TENT|TOAST|TEAPOT|3|100
+25|What has letters but starts empty?|Post Office.|MAILBOX|BOOK|PHONE|EMAIL|0|100
+26|I shave every day, but my beard stays the same. What am I?|Barbershop.|BARBER|MAN|MIRROR|RAZOR|0|100
+27|A boat full of people, none are single. How?|Logic.|LEFT|ALL MARRIED|EMPTY|INVISIBLE|1|100
+28|What disappears as soon as you say its name?|Silence.|LIGHT|VOICE|SILENCE|AIR|2|100
+29|What has branches but no leaves?|Finance.|TREE|RIVER|LIBRARY|BANK|3|100
+30|What is made, sold, and never used?|Funeral.|COFFIN|TOOL|BOX|CHEST|0|100
+
+31|Fly without wings, cry without eyes. What am I?|Weather.|BAT|CLOUD|WIND|STORM|2|100
+32|Has head and tail but no body. What is it?|Everyday Objects.|SNAKE|DOG|COIN|ROPE|2|100
+33|The more you take, the more you leave behind. What?|Path.|MEMORY|TIME|STEPS|FOOTSTEPS|3|100
+34|Not alive but grows. What is it?|Fire.|FIRE|PLANT|SMOKE|DUST|0|100
+35|Runs its mouth but never talks. What?|Nature.|CLOCK|RIVER|CAR|DOG|1|100
+36|The sharper it gets, the more you use it. What?|Stationery.|KNIFE|TOOL|BRAIN|PENCIL|3|100
+37|No life but dies. What is it?|Electronics.|HUMAN|PLANT|SHADOW|BATTERY|3|100
+38|Always coming but never arrives. What?|Time.|TOMORROW|TODAY|FUTURE|TIME|0|100
+39|Breaks without touch. What?|Promise.|GLASS|PROMISE|RULE|WINDOW|1|100
+40|Has keys but no locks. What?|Typing.|PIANO|LOCKER|KEYBOARD|MAP|2|100
+
+41|Has rings but no fingers. What?|Phone.|TREE|PLANET|COIN|PHONE|3|100
+42|Light cannot hold it. What is it?|Breath.|BREATH|AIR|FEATHER|LIGHT|0|100
+43|Lakes but no water. Where?|Map.|DREAM|MAP|BOOK|ART|1|100
+44|Goes through cities but never moves. What?|Transportation.|RIVER|TRAIN|ROAD|CLOUD|2|100
+45|Mine wood but never released. What?|Mining.|GOLD|IRON|COAL|LEAD|3|100
+46|Many stories, begin and end. What?|Library.|BOOK|LIFE|ROAD|DAY|0|100
+47|Replies but does not talk. What?|Sound.|PHONE|ECHO|WALL|SPEAKER|1|100
+48|Take more, gets bigger. What?|Ground.|BOX|BAG|HOLE|PIT|2|100
+49|Has eye but cannot see sewing. What?|Tailoring.|STORM|CAMERA|PERSON|NEEDLE|3|100
+50|Starts and ends with E, has one letter. What?|Post Office.|ENVELOPE|EAGLE|ENGINE|EMPIRE|0|100
+
+51|Has four wheels and flies. What?|Sanitation.|CAR|TRUCK|GARBAGE TRUCK|BUS|2|100
+52|Cannot be put in a saucepan. What?|Kitchen.|WATER|SOUP|LID|FOOD|2|100
+53|Has cities but no houses. Where?|Map.|MAP|BOOK|GAME|PLAN|0|100
+54|Goes up and down but doesn’t move. What?|Building.|STAIRS|LIFT|ESCALATOR|LADDER|0|100
+55|Can run but has no legs. What?|Flow.|RIVER|ENGINE|DOG|CAR|0|100
+56|Has teeth but eats nothing. What?|Bathroom.|COMB|SAW|ZIPPER|GEAR|0|100
+57|Has bark but no bite. What?|Nature.|TREE|DOG|WOOD|BRANCH|0|100
+58|Has keys but no locks. What?|Music.|PIANO|KEYBOARD|SAFE|DOOR|0|100
+59|Has bed but no sleep. What?|Nature.|RIVER|LAKE|STREAM|OCEAN|0|100
+60|Has bank but no money. What?|Nature.|RIVER|LAKE|STREAM|POND|0|100
+
+61|Has neck but no head. What?|Kitchen.|BOTTLE|SHIRT|TREE|GUITAR|0|100
+62|Has legs but does not walk. What?|Furniture.|DOG|BED|TABLE|CHAIR|2|100
+63|Has eye but cannot see. What?|Tailoring.|STORM|CAMERA|NEEDLE|POTATO|2|100
+64|Has tongue but cannot talk. What?|Clothing.|SHOE|BELT|LACE|BUCKLE|0|100
+65|Has sole but no body. What?|Footwear.|SOCK|SHOE|BOOT|SANDAL|1|100
+66|Has face but no frown. What?|Time.|MASK|SMILE|WATCH|CLOCK|3|100
+67|Has head but no brain. What?|Workshop.|HAMMER|NAIL|SCREW|BOLT|0|100
+68|Has foot but no leg. What?|Measuring.|FOOT|RULER|TAPE|YARD|1|100
+69|Has mouth but does not talk. What?|Nature.|CAVE|RIVER|TUNNEL|VOLCANO|1|100
+70|Has teeth but cannot bite. What?|Grooming.|COMB|SAW|ZIPPER|GRATER|0|100
+
+71|Has ring but no finger. What?|Alarm.|PHONE|ALARM|BELL|DOOR|2|100
+72|Has deck but no house. What?|Card Game.|CARD|POKER|DECK|GAME|2|100
+73|Has club but no golf. What?|Card Game.|CARD|CLUB|SUIT|SPADE|1|100
+74|Has spade but no garden. What?|Card Game.|SPADE|CARD|SUIT|CLUB|0|100
+75|Has heart but no love. What?|Card Game.|CARD|HEART|SUIT|DIAMOND|1|100
+76|Has diamond but no jewel. What?|Card Game.|CARD|SUIT|DIAMOND|HEART|2|100
+77|Has bridge but no river. What?|Card Game.|CARD|BRIDGE|GAME|MATCH|1|100
+78|Has wave but no sea. What?|Hair.|CURL|WAVE|PART|STRAND|1|100
+79|Has current but no power. What?|River.|STREAM|RIVER|CREEK|BROOK|1|100
+80|Has spring but no season. What?|Water.|WELL|SPRING|GEYSER|FOUNTAIN|1|100
+
+81|Has fall but no season. What?|Water.|CASCADE|RAPID|DROP|WATERFALL|3|100
+82|Has rock but no mountain. What?|Nature.|CREEK|STREAM|BROOK|RIVERBED|3|100
+83|Has sand but no desert. What?|Nature.|RIVER|STREAM|BROOK|CREEK|0|100
+84|Has tide but no sea. What?|Nature.|CREEK|RIVER|STREAM|BROOK|1|100
+85|Has branch but no tree. What?|Nature.|STREAM|RIVER|BROOK|CREEK|1|100
+86|Has current but no ocean. What?|Nature.|BROOK|RIVER|STREAM|CREEK|1|100
+87|Has leaf but no tree. What?|Reading.|PLANT|BOOK|TREE|BRANCH|1|100
+88|Has spine but no bones. What?|Reading.|BOOK|MAGAZINE|PAPER|JOURNAL|0|100
+89|Has cover but no bed. What?|Reading.|BLANKET|BOOK|SHEET|PILLOW|1|100
+90|Has page but no book. What?|Stationery.|BOOK|MAG|PAPER|NOTE|2|100
+
+91|Has story but cannot talk. What?|Reading.|BOOK|MOVIE|PLAY|SCRIPT|0|100
+92|Has title but no king. What?|Reading.|NAME|TITLE|BOOK|WORD|2|100
+93|Has line but no rope. What?|Writing.|STRING|LINE|ROPE|WIRE|1|100
+94|Has dot but no paint. What?|Writing.|POINT|MARK|SPOT|DOT|3|100
+95|Has space but no room. What?|Typing.|SPACE|ROOM|AREA|KEYBOARD|0|100
+96|Has key but no door. What?|Typing.|KEYBOARD|KEY|LOCK|DOOR|0|100
+97|Has code but no law. What?|Programming.|CODE|LAW|RULE|ORDER|0|100
+98|Has bug but no insect. What?|Programming.|ERROR|BUG|ISSUE|PROBLEM|1|100
+99|Has crash but no accident. What?|Tech.|FAIL|ERROR|STOP|CRASH|3|100
+100|Has virus but no illness. What?|Tech.|BUG|ERROR|CODE|VIRUS|3|100

@@ -1,0 +1,84 @@
+{
+  "questions": [
+    {
+      "id": 1,
+      "text": "I shave every day, but my beard stays the same. What am I?",
+      "hint": "A profession",
+      "options": ["A BARBER", "A CHEF", "A DRIVER", "A TEACHER"],
+      "correctAnswerIndex": 0,
+      "points": 100
+    },
+    {
+      "id": 2,
+      "text": "You see a boat filled with people, yet there isn’t a single person on board. How?",
+      "hint": "Logic puzzle",
+      "options": ["THEY LEFT", "ALL ARE MARRIED", "EMPTY BOAT", "INVISIBLE"],
+      "correctAnswerIndex": 1,
+      "points": 100
+    },
+    {
+      "id": 3,
+      "text": "What disappears as soon as you say its name?",
+      "hint": "Think quiet",
+      "options": ["NOISE", "VOICE", "SILENCE", "SOUND"],
+      "correctAnswerIndex": 2,
+      "points": 100
+    },
+    {
+      "id": 4,
+      "text": "I have branches but no fruit, trunk, or leaves. What am I?",
+      "hint": "Money-related",
+      "options": ["TREE", "LIBRARY", "BANK", "RIVER"],
+      "correctAnswerIndex": 2,
+      "points": 100
+    },
+    {
+      "id": 5,
+      "text": "The person who makes it sells it. The person who buys it never uses it.",
+      "hint": "Death-related object",
+      "options": ["BOX", "COFFIN", "TOOL", "GIFT"],
+      "correctAnswerIndex": 1,
+      "points": 100
+    },
+    {
+      "id": 26,
+      "text": "What has hands but cannot clap?",
+      "hint": "Time",
+      "options": ["A CLOCK", "A ROBOT", "A PERSON", "A DOLL"],
+      "correctAnswerIndex": 0,
+      "points": 100
+    },
+    {
+      "id": 27,
+      "text": "What has one eye but cannot see?",
+      "hint": "Sewing",
+      "options": ["STORM", "NEEDLE", "CAMERA", "MONSTER"],
+      "correctAnswerIndex": 1,
+      "points": 100
+    },
+    {
+      "id": 28,
+      "text": "What gets wet while drying?",
+      "hint": "Bathroom",
+      "options": ["SOAP", "TOWEL", "CLOTHES", "RAIN"],
+      "correctAnswerIndex": 1,
+      "points": 100
+    },
+    {
+      "id": 29,
+      "text": "What has a neck but no head?",
+      "hint": "Drink container",
+      "options": ["BOTTLE", "SHIRT", "TREE", "ROPE"],
+      "correctAnswerIndex": 0,
+      "points": 100
+    },
+    {
+      "id": 30,
+      "text": "What can travel around the world while staying in a corner?",
+      "hint": "Mail",
+      "options": ["PHONE", "STAMP", "MAP", "LETTER"],
+      "correctAnswerIndex": 1,
+      "points": 100
+    }
+  ]
+}
