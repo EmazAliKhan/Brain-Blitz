@@ -6,8 +6,8 @@ class GameConfig {
 
   // ============ BACKEND CONFIGURATION ============
   static const bool USE_BACKEND = true;
-  static const String SERVER_IP = "192.168.100.10";
-  static const int SERVER_PORT = 8080;
+  static const String SERVER_IP = "";
+  static const int SERVER_PORT = ;
   // ===============================================
 
   // Player count settings
