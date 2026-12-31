@@ -6,6 +6,9 @@ import java.util.*;
 import java.util.concurrent.*;
 
 public class GameRoom {
+
+    public enum GameState { WAITING, IN_PROGRESS, ENDED }
+
     private List<Player> players;
     private int currentRound;
     private boolean gameInProgress;
@@ -14,6 +17,10 @@ public class GameRoom {
     private QuestionBank questionBank;
     private Set<String> survivedPlayers;
     private Question currentQuestion;
+
+    //  game state + names that were in the current game
+    private GameState state = GameState.WAITING;
+    private final Set<String> activeNames = new HashSet<>();
 
     public GameRoom() {
         this.players = Collections.synchronizedList(new ArrayList<>());
@@ -26,9 +33,52 @@ public class GameRoom {
         this.currentQuestion = null;
     }
 
-    public synchronized void addPlayer(Player player) {
+    // ================= STATE =================
+    public GameState getState() { return state; }
+
+    public void setState(GameState s) {
+        this.state = s;
+        Logger.info("Game state → " + s);
+    }
+
+    public boolean isGameInProgress() {
+        return state == GameState.IN_PROGRESS;
+    }
+
+    // ================= ADD PLAYER =================
+    /**
+     * Returns true if the player was accepted, false if rejected.
+     * On rejection, the player already received a GAME_IN_PROGRESS or ERROR message.
+     */
+    public synchronized boolean addPlayer(Player player) {
+        // 1. Reject if game already in progress
+        if (state == GameState.IN_PROGRESS || gameInProgress) {
+            String msg;
+            if (activeNames.contains(player.getName())) {
+                msg = "You were in this game but got disconnected. Please wait for the next game.";
+            } else {
+                msg = "Game is in progress. Please wait until the game is over.";
+            }
+            Logger.info("Rejected join from " + player.getName() + " — game in progress");
+            player.sendMessage("{\"type\":\"GAME_IN_PROGRESS\",\"message\":\"" + msg + "\"}");
+            return false;
+        }
+
+        // 2. Reject duplicate name in WAITING state
+        synchronized (players) {
+            for (Player p : players) {
+                if (p.getName().equals(player.getName())) {
+                    Logger.info("Rejected duplicate join for " + player.getName());
+                    player.sendMessage("{\"type\":\"ERROR\",\"message\":\"That name is already in use. Please pick another.\"}");
+                    return false;
+                }
+            }
+        }
+
+        // 3. Accept the player
         players.add(player);
         survivedPlayers.add(player.getName());
+        activeNames.add(player.getName());
 
         broadcastMessage("{\"type\":\"PLAYER_JOINED\",\"name\":\"" + player.getName() +
                 "\",\"count\":" + players.size() + "}");
@@ -37,10 +87,49 @@ public class GameRoom {
         if (players.size() == ServerConfig.TOTAL_PLAYERS && !gameInProgress && !countdownStarted) {
             startLobbyCountdown();
         }
+        return true;
     }
 
+    // ================= REMOVE PLAYER (disconnect) =================
+    public void removePlayer(Player player) {
+        if (player == null) return;
+
+        boolean wasInGame;
+        synchronized (players) {
+            wasInGame = players.remove(player);
+        }
+        if (!wasInGame) return;
+
+        Logger.info(player.getName() + " removed from room (state=" + state + ")");
+
+        if (state == GameState.IN_PROGRESS || gameInProgress) {
+            boolean removedFromSurvivors = survivedPlayers.remove(player.getName());
+            if (removedFromSurvivors) {
+                Logger.info(player.getName() + " disconnected — eliminated from current game");
+                player.setEliminated(true);
+            }
+
+            // If only 1 active survivor left, end the game
+            long activePlayers = players.stream().filter(p -> !p.isEliminated()).count();
+            if (activePlayers <= 1 && gameInProgress) {
+                Logger.info("Only " + activePlayers + " active player(s) left after disconnect — ending game");
+                scheduler.schedule(() -> {
+                    if (gameInProgress) endGame();
+                }, 2, TimeUnit.SECONDS);
+            }
+        } else {
+            activeNames.remove(player.getName());
+            survivedPlayers.remove(player.getName());
+        }
+
+        broadcastMessage("{\"type\":\"PLAYER_LEFT\",\"name\":\"" + player.getName() + "\"}");
+    }
+
+    // ================= LOBBY COUNTDOWN =================
     private void startLobbyCountdown() {
         countdownStarted = true;
+        // ✅ Lock the room as soon as the countdown begins
+        setState(GameState.IN_PROGRESS);
         Logger.info("Lobby full! Starting countdown...");
         broadcastMessage("{\"type\":\"GAME_START_COUNTDOWN\",\"seconds\":5}");
 
@@ -49,6 +138,7 @@ public class GameRoom {
                 startGame();
             } else {
                 countdownStarted = false;
+                setState(GameState.WAITING);
             }
         }, 5, TimeUnit.SECONDS);
     }
@@ -61,6 +151,7 @@ public class GameRoom {
         survivedPlayers.clear();
         for (Player p : players) {
             survivedPlayers.add(p.getName());
+            p.setEliminated(false);
         }
         Logger.info("Initial survivors: " + survivedPlayers);
 
@@ -70,10 +161,10 @@ public class GameRoom {
         scheduler.schedule(this::startRound, 1, TimeUnit.SECONDS);
     }
 
+    // ================= ROUND =================
     private void startRound() {
         if (!gameInProgress) return;
 
-        // Send a test message first
         broadcastMessage("{\"type\":\"TEST\",\"message\":\"Connection is working!\"}");
         Logger.info("Sent TEST message to verify connection");
 
@@ -130,7 +221,6 @@ public class GameRoom {
         Map<String, Integer> roundPoints = new HashMap<>();
         Map<String, Integer> totalScores = new HashMap<>();
 
-        // Process all players
         for (Player player : players) {
             if (player.isEliminated()) continue;
 
@@ -151,12 +241,10 @@ public class GameRoom {
             player.setLastAnswer(null);
         }
 
-        // Get TOTAL scores for ALL players
         for (Player player : players) {
             totalScores.put(player.getName(), player.getScore());
         }
 
-        // Build round points JSON
         StringBuilder roundPointsJson = new StringBuilder("{");
         for (Map.Entry<String, Integer> entry : roundPoints.entrySet()) {
             roundPointsJson.append("\"").append(entry.getKey()).append("\":").append(entry.getValue()).append(",");
@@ -164,7 +252,6 @@ public class GameRoom {
         if (roundPointsJson.length() > 1) roundPointsJson.deleteCharAt(roundPointsJson.length() - 1);
         roundPointsJson.append("}");
 
-        // Build total scores JSON
         StringBuilder totalScoresJson = new StringBuilder("{");
         for (Map.Entry<String, Integer> entry : totalScores.entrySet()) {
             totalScoresJson.append("\"").append(entry.getKey()).append("\":").append(entry.getValue()).append(",");
@@ -172,7 +259,6 @@ public class GameRoom {
         if (totalScoresJson.length() > 1) totalScoresJson.deleteCharAt(totalScoresJson.length() - 1);
         totalScoresJson.append("}");
 
-        // Broadcast round results
         broadcastMessage("{\"type\":\"ROUND_RESULT\",\"correct\":" + jsonArray(correctPlayers) +
                 ",\"eliminated\":" + jsonArray(eliminatedPlayers) +
                 ",\"survivors\":" + jsonArray(new ArrayList<>(survivedPlayers)) +
@@ -186,16 +272,12 @@ public class GameRoom {
         Logger.info("Survivors: " + survivedPlayers);
         Logger.info("Eliminated: " + eliminatedPlayers);
 
-        // Check if game should continue
         long activePlayers = players.stream().filter(p -> !p.isEliminated()).count();
 
         if (activePlayers <= 1 || currentRound >= 5) {
-            // ✅ Add 5-second delay before ending game so players can see eliminated players
             Logger.info("Game will end in 5 seconds. Winner will be declared soon.");
             scheduler.schedule(() -> {
-                if (gameInProgress) {
-                    endGame();
-                }
+                if (gameInProgress) endGame();
             }, 5, TimeUnit.SECONDS);
         } else {
             currentRound++;
@@ -213,8 +295,16 @@ public class GameRoom {
         }
     }
 
+    // ================= END GAME =================
     private void endGame() {
+        if (!gameInProgress) return;   // guard against double call
         gameInProgress = false;
+
+        if (players.isEmpty()) {
+            Logger.error("endGame called with no players");
+            resetRoom();
+            return;
+        }
 
         Player winner = players.stream()
                 .max(Comparator.comparing(Player::getScore))
@@ -232,9 +322,35 @@ public class GameRoom {
                 ",\"scores\":" + scoresJson.toString() + "}");
 
         Logger.info("Game ended! Winner: " + winner.getName() + " with " + winner.getScore() + " points");
-        scheduler.shutdown();
+
+        // Reopen the lobby immediately so new players can join while the winner screen is showing
+        setState(GameState.WAITING);
+
+        scheduler.schedule(this::resetRoom, 5, TimeUnit.SECONDS);
     }
 
+    private void resetRoom() {
+        Logger.info("Resetting room for next game...");
+
+        synchronized (players) {
+            players.clear();
+        }
+        survivedPlayers.clear();
+        activeNames.clear();
+        currentQuestion = null;
+        currentRound = 1;
+        gameInProgress = false;
+        countdownStarted = false;
+        setState(GameState.WAITING);
+        questionBank.resetUsedQuestions();
+
+        scheduler.shutdownNow();
+        scheduler = Executors.newScheduledThreadPool(1);
+
+        Logger.info("Room reset complete. Ready for new players.");
+    }
+
+    // ================= HELPERS =================
     private void broadcastMessage(String message) {
         synchronized (players) {
             for (Player player : players) {
