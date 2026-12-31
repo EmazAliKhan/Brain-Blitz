@@ -21,7 +21,7 @@ class _WaitingLobbyScreenState extends State<WaitingLobbyScreen> {
   @override
   void initState() {
     super.initState();
-    print("🏨 WaitingLobby init");
+    print("WaitingLobby init");
 
     if (GameConfig.shouldUseBackend()) {
       NetworkService.addListener(_handleServerMessage);
@@ -32,18 +32,18 @@ class _WaitingLobbyScreenState extends State<WaitingLobbyScreen> {
       playerReadyStatus[GameConfig.currentPlayerName] = true;
       NetworkService.sendReadyStatus(true);
 
-      // ✅ Request current player list from server
+      //  Request current player list from server
       NetworkService.sendMessage({"type": "GET_PLAYERS"});
 
       checkAllPlayersReady();
     } else {
-      _initializeLocalPlayers();
+       _initializeLocalPlayers();
     }
   }
 
   void _handleServerMessage(Map<String, dynamic> data) {
-    print("📩 Lobby received: ${data['type']}");
-    print("📩 Full data: $data");
+    print(" Lobby received: ${data['type']}");
+    print(" Full data: $data");
 
     if (!mounted) return;
 
@@ -52,25 +52,25 @@ class _WaitingLobbyScreenState extends State<WaitingLobbyScreen> {
         setState(() {
           GameConfig.addPlayer(data['name']);
           playerReadyStatus[data['name']] = true;
-          print("🏨 Player joined: ${data['name']}");
-          print("🏨 Current players: ${GameConfig.getAllPlayerNames()}");
+          print("Player joined: ${data['name']}");
+          print("Current players: ${GameConfig.getAllPlayerNames()}");
         });
         checkAllPlayersReady();
         break;
 
-    // ✅ Handle player list from server
       case 'PLAYER_LIST':
         setState(() {
           List<String> players = List<String>.from(data['players']);
-          print("🏨 Received player list: $players");
+          print("Received player list: $players");
           for (String player in players) {
             if (!GameConfig.playerNames.contains(player)) {
               GameConfig.addPlayer(player);
               playerReadyStatus[player] = true;
             }
           }
-          print("🏨 Updated players: ${GameConfig.getAllPlayerNames()}");
+          print("Updated players: ${GameConfig.getAllPlayerNames()}");
         });
+        checkAllPlayersReady();
         break;
 
       case 'PLAYER_READY':
@@ -81,20 +81,19 @@ class _WaitingLobbyScreenState extends State<WaitingLobbyScreen> {
         break;
 
       case 'GAME_START_COUNTDOWN':
-        print("🏨🏨🏨 COUNTDOWN RECEIVED: ${data['seconds']} 🏨🏨🏨");
-        setState(() {
-          isCountdownActive = true;
-          countdown = data['seconds'];
-        });
-        _runCountdown();
+        print(" COUNTDOWN RECEIVED: ${data['seconds']} ");
+        if (!isCountdownActive) {
+          setState(() {
+            isCountdownActive = true;
+            countdown = data['seconds'];
+          });
+          _runCountdown();
+        }
         break;
 
       case 'GAME_START':
-        print("🚀 GAME START RECEIVED");
-        if (!_isNavigating) {
-          _isNavigating = true;
-          navigateToGameplay();
-        }
+        print(" GAME START RECEIVED");
+        navigateToGameplay();
         break;
 
       case 'ERROR':
@@ -146,7 +145,7 @@ class _WaitingLobbyScreenState extends State<WaitingLobbyScreen> {
             setState(() {
               GameConfig.addPlayer(testPlayers[i]);
               playerReadyStatus[testPlayers[i]] = true;
-              print("🏨 Local test player added: ${testPlayers[i]}");
+              print("Local test player added: ${testPlayers[i]}");
             });
             checkAllPlayersReady();
           }
@@ -159,27 +158,27 @@ class _WaitingLobbyScreenState extends State<WaitingLobbyScreen> {
   }
 
   void toggleReady() {
-    print("⚠️ Ready button disabled - players are automatically ready");
+    print("Ready button disabled - players are automatically ready");
   }
 
   void checkAllPlayersReady() {
     bool allReady = true;
-    print("🏨 Checking all players ready...");
-    print("🏨 Current players: ${GameConfig.getAllPlayerNames()}");
+    print("Checking all players ready...");
+    print("Current players: ${GameConfig.getAllPlayerNames()}");
 
     for (String player in GameConfig.getAllPlayerNames()) {
       bool isPlayerReady = playerReadyStatus[player] == true;
-      print("🏨 Player: $player, Ready: $isPlayerReady");
+      print(" Player: $player, Ready: $isPlayerReady");
       if (!isPlayerReady) {
         allReady = false;
         break;
       }
     }
 
-    print("🏨 All ready: $allReady, Full: ${GameConfig.isFull()}, Countdown active: $isCountdownActive");
+    print("All ready: $allReady, Full: ${GameConfig.isFull()}, Countdown active: $isCountdownActive");
 
     if (allReady && GameConfig.isFull() && !isCountdownActive) {
-      print("🏨🏨🏨 ALL PLAYERS READY! STARTING COUNTDOWN! 🏨🏨🏨");
+      print(" ALL PLAYERS READY! STARTING COUNTDOWN!");
       startCountdown();
     }
   }
@@ -217,10 +216,13 @@ class _WaitingLobbyScreenState extends State<WaitingLobbyScreen> {
     });
   }
 
+  // the guard lives here now — callers must NOT set _isNavigating themselves
   void navigateToGameplay() {
-    print("➡️ Navigating to GameplayScreen");
-    print("➡️ Final players: ${GameConfig.getAllPlayerNames()}");
+    if (_isNavigating) return;
     _isNavigating = true;
+
+    print("Navigating to GameplayScreen");
+    print("Final players: ${GameConfig.getAllPlayerNames()}");
 
     Navigator.pushReplacement(
       context,
@@ -232,7 +234,7 @@ class _WaitingLobbyScreenState extends State<WaitingLobbyScreen> {
 
   @override
   void dispose() {
-    print("🧹 Lobby disposed");
+    print("Lobby disposed");
     if (GameConfig.shouldUseBackend()) {
       NetworkService.removeListener(_handleServerMessage);
     }
