@@ -35,13 +35,23 @@ public class ClientHandler implements Runnable {
             if (joinMessage != null && joinMessage.contains("\"type\":\"JOIN\"")) {
                 String playerName = extractValue(joinMessage, "name");
                 player = new Player(playerName, socket, out);
-                gameRoom.addPlayer(player);
+
+                //  addPlayer returns false if rejected (game in progress or duplicate name).
+                // In that case addPlayer already sent GAME_IN_PROGRESS / ERROR to the client.
+                boolean accepted = gameRoom.addPlayer(player);
+
+                if (!accepted) {
+                    Logger.info("Join rejected for " + playerName + " — closing connection");
+                    // Do NOT send PLAYER_LIST, do NOT enter the message loop.
+                    return;
+                }
+
                 Logger.info("Player " + playerName + " connected");
 
-                // ✅ Send current player list to the new player
+                // Send current player list to the new player (this is the client's "ack")
                 sendPlayerList();
 
-                // ✅ Also send the new player's own ready status
+                // Also send the new player's own ready status
                 player.sendMessage("{\"type\":\"PLAYER_READY\",\"name\":\"" + playerName + "\",\"ready\":true}");
 
                 String inputLine;
@@ -59,7 +69,6 @@ public class ClientHandler implements Runnable {
         }
     }
 
-    // ✅ Send current player list to the client
     private void sendPlayerList() {
         List<String> playerNames = gameRoom.getPlayerNames();
         StringBuilder playerListJson = new StringBuilder("[");
@@ -87,7 +96,6 @@ public class ClientHandler implements Runnable {
                 Logger.info("Received answer from " + player.getName() + ": " + answer);
                 gameRoom.receiveAnswer(player, answer, timeTaken);
             }
-            // ✅ Handle GET_PLAYERS request
             else if (message.contains("\"type\":\"GET_PLAYERS\"")) {
                 sendPlayerList();
                 Logger.info("Sent player list to " + player.getName() + " (requested)");
@@ -128,6 +136,12 @@ public class ClientHandler implements Runnable {
             if (in != null) in.close();
             if (out != null) out.close();
             if (socket != null) socket.close();
+
+            //  Notify GameRoom so the player is removed / eliminated on disconnect
+            if (player != null) {
+                gameRoom.removePlayer(player);
+            }
+
             Logger.info("Cleaned up connection for " + (player != null ? player.getName() : "unknown"));
         } catch (IOException e) {
             Logger.error("Error closing connection: " + e.getMessage());
