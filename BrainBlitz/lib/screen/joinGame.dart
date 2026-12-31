@@ -1,4 +1,5 @@
 // lib/screens/joinGameScreen.dart
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'waitingLobby.dart';
 import 'gamePlay.dart';
@@ -23,98 +24,170 @@ class _JoinGameScreenState extends State<JoinGameScreen> {
   bool _isConnecting = false;
   String _connectionError = "";
 
+  //  Join-ack handling
+  bool _waitingForJoinAck = false;
+  Timer? _joinTimeout;
+
   @override
   void initState() {
     super.initState();
     GameConfig.resetGame();
     GameConfig.gameMode = widget.gameMode;
     _connectionError = "";
+
+    if (GameConfig.shouldUseBackend()) {
+      NetworkService.addListener(_handleJoinMessage);
+    }
   }
 
   @override
   void dispose() {
+    if (GameConfig.shouldUseBackend()) {
+      NetworkService.removeListener(_handleJoinMessage);
+    }
+    _joinTimeout?.cancel();
     _aliasController.dispose();
     super.dispose();
   }
 
-  void _joinGame() async {
-    if (_formKey.currentState!.validate()) {
-      setState(() {
-        _isConnecting = true;
-        _connectionError = "";
-      });
+  //  Handle server responses to JOIN
+  void _handleJoinMessage(Map<String, dynamic> data) {
+    if (!mounted) return;
 
-      String playerName = _aliasController.text.trim();
-      GameConfig.currentPlayerName = playerName;
-      GameConfig.addPlayer(playerName);
-
-      // ✅ SINGLE PLAYER: Always go directly to gameplay
-      if (widget.gameMode == 'single') {
-        print("🎮 Single player mode - starting game directly");
-        Future.delayed(const Duration(milliseconds: 500), () {
-          if (mounted) {
-            setState(() {
-              _isConnecting = false;
-            });
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(
-                builder: (context) => const GameplayScreen(),
-              ),
-            );
-          }
-        });
-      }
-      // MULTIPLAYER with backend
-      else if (GameConfig.shouldUseBackend()) {
-        print("🌐 Multiplayer mode - connecting to server");
-        bool connected = await NetworkService.connectToServer();
-
-        if (connected) {
-          NetworkService.joinGame(playerName);
-          if (mounted) {
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(
-                builder: (context) => const WaitingLobbyScreen(),
-              ),
-            );
-          }
-        } else {
-          setState(() {
-            _isConnecting = false;
-            _connectionError = "Failed to connect to server. Make sure the server is running.";
-          });
-          _showConnectionErrorDialog();
+    switch (data['type']) {
+      case 'PLAYER_LIST':
+      // Server accepted us — this is the ack. Navigate to lobby.
+        if (_waitingForJoinAck) {
+          _waitingForJoinAck = false;
+          _joinTimeout?.cancel();
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (_) => const WaitingLobbyScreen()),
+          );
         }
-      }
-      // LOCAL MULTIPLAYER (testing without backend)
-      else {
-        print("📦 Local multiplayer mode - using test players");
-        Future.delayed(const Duration(seconds: 1), () {
-          if (mounted) {
-            setState(() {
-              _isConnecting = false;
-            });
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(
-                builder: (context) => const WaitingLobbyScreen(),
-              ),
-            );
-          }
-        });
-      }
+        break;
+
+      case 'GAME_IN_PROGRESS':
+        _waitingForJoinAck = false;
+        _joinTimeout?.cancel();
+        setState(() => _isConnecting = false);
+        _showGameInProgressDialog(
+          data['message'] ?? "Game is in progress. Please wait until the game is over.",
+        );
+        break;
+
+      case 'ERROR':
+        _waitingForJoinAck = false;
+        _joinTimeout?.cancel();
+        setState(() => _isConnecting = false);
+        _showConnectionErrorDialog(data['message'] ?? "Join failed");
+        break;
     }
   }
 
-  void _showConnectionErrorDialog() {
+  void _showGameInProgressDialog(String message) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AlertDialog(
+        title: const Text("Game In Progress"),
+        content: Text(message),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.pop(context);   // close dialog
+              Navigator.pop(context);   // go back to main menu
+            },
+            child: const Text("OK"),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _joinGame() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    setState(() {
+      _isConnecting = true;
+      _connectionError = "";
+    });
+
+    String playerName = _aliasController.text.trim();
+    GameConfig.currentPlayerName = playerName;
+    GameConfig.addPlayer(playerName);
+
+    // SINGLE PLAYER — always go directly to gameplay
+    if (widget.gameMode == 'single') {
+      print(" Single player mode - starting game directly");
+      Future.delayed(const Duration(milliseconds: 500), () {
+        if (mounted) {
+          setState(() {
+            _isConnecting = false;
+          });
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (context) => const GameplayScreen(),
+            ),
+          );
+        }
+      });
+      return;
+    }
+
+    // MULTIPLAYER with backend
+    if (GameConfig.shouldUseBackend()) {
+      print(" Multiplayer mode - connecting to server");
+      bool connected = await NetworkService.connectToServer();
+
+      if (!connected) {
+        setState(() {
+          _isConnecting = false;
+          _connectionError = "Failed to connect to server. Make sure the server is running.";
+        });
+        _showConnectionErrorDialog();
+        return;
+      }
+
+      //  Send JOIN and wait for the server ack (PLAYER_LIST / GAME_IN_PROGRESS / ERROR)
+      _waitingForJoinAck = true;
+      NetworkService.joinGame(playerName);
+
+      _joinTimeout = Timer(const Duration(seconds: 10), () {
+        if (_waitingForJoinAck && mounted) {
+          _waitingForJoinAck = false;
+          setState(() => _isConnecting = false);
+          _showConnectionErrorDialog("Server did not respond. Try again.");
+        }
+      });
+      return;
+    }
+
+    // LOCAL MULTIPLAYER (testing without backend)
+    print("📦 Local multiplayer mode - using test players");
+    Future.delayed(const Duration(seconds: 1), () {
+      if (mounted) {
+        setState(() {
+          _isConnecting = false;
+        });
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (context) => const WaitingLobbyScreen(),
+          ),
+        );
+      }
+    });
+  }
+
+  void _showConnectionErrorDialog([String? message]) {
     showDialog(
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
         title: const Text("Connection Failed"),
-        content: Text(_connectionError),
+        content: Text(message ?? _connectionError),
         actions: [
           TextButton(
             onPressed: () {
@@ -316,7 +389,6 @@ class _JoinGameScreenState extends State<JoinGameScreen> {
 
                               const SizedBox(height: 20),
 
-                              // ✅ Show connection info for multiplayer only
                               if (widget.gameMode == 'multi' && GameConfig.shouldUseBackend())
                                 Container(
                                   padding: const EdgeInsets.all(8),
@@ -340,7 +412,6 @@ class _JoinGameScreenState extends State<JoinGameScreen> {
                                   ),
                                 ),
 
-                              // ✅ Show local mode info for single player
                               if (widget.gameMode == 'single')
                                 Container(
                                   padding: const EdgeInsets.all(8),
