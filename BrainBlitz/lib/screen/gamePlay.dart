@@ -684,6 +684,9 @@ class _GameplayScreenState extends State<GameplayScreen> {
 
   // ================= PLAYER STATUS (Multiplayer only) =================
   Widget _buildPlayerStatus() {
+    final others = GameConfig.getOtherPlayers()
+        .where((name) => !GameConfig.isEliminated(name))
+        .toList();
     return Column(
       children: [
         const Row(
@@ -709,7 +712,7 @@ class _GameplayScreenState extends State<GameplayScreen> {
           mainAxisSpacing: 12,
           children: [
             _buildMiniPlayer(GameConfig.currentPlayerName, "PLAYING", true, _isLocked),
-            ...GameConfig.getOtherPlayers().map((name) {
+            ...others.map((name) {
               return _buildMiniPlayer(name, "PLAYING", true, false);
             }).toList(),
           ],
@@ -732,11 +735,7 @@ class _GameplayScreenState extends State<GameplayScreen> {
         children: [
           CircleAvatar(
             radius: 12,
-            backgroundColor: Colors.white10,
-            child: Text(
-              name[0].toUpperCase(),
-              style: const TextStyle(fontSize: 10),
-            ),
+            backgroundImage: AssetImage(GameConfig.getAvatar(name)),
           ),
           const SizedBox(width: 8),
           Expanded(
