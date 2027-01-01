@@ -1,4 +1,5 @@
 // lib/screens/game_config.dart
+import 'dart:math';
 
 class GameConfig {
   // Game mode
@@ -7,11 +8,11 @@ class GameConfig {
   // ============ BACKEND CONFIGURATION ============
   static const bool USE_BACKEND = true;
   static const String SERVER_IP = "";
-  static const int SERVER_PORT = ;
+  static const int SERVER_PORT = 8080;
   // ===============================================
 
   // Player count settings
-  static const int MULTI_PLAYER_COUNT = 2;
+  static const int MULTI_PLAYER_COUNT = 3;
   static const int SINGLE_PLAYER_COUNT = 1;
 
   // Game progression settings
@@ -25,7 +26,7 @@ class GameConfig {
 
   static const bool USE_TEST_PLAYERS = true;
   static const int COUNTDOWN_SECONDS = 5;
-  static const int QUESTION_TIME = 60;
+  static const int QUESTION_TIME = 30;
   static const int ROUND_POINTS = 100;
 
   static List<String> playerNames = [];
@@ -41,13 +42,61 @@ class GameConfig {
     "RiddleRun", "FluxCap", "GlitchArt", "VoidWalker", "RedLion"
   ];
 
+  static List<String> eliminatedPlayers = [];
+
+  // ============ AVATARS (NEW) ============
+  static const List<String> avatarList = [
+    'assets/avatars/avatar1.jpg',
+    'assets/avatars/avatar2.jpg',
+    'assets/avatars/avatar3.jpg',
+    'assets/avatars/avatar4.jpg',
+  ];
+
+  static Map<String, String> playerAvatars = {};
+
+  static String pickRandomAvatar() {
+    final used = playerAvatars.values.toSet();
+    final available = avatarList.where((a) => !used.contains(a)).toList();
+    final pool = available.isNotEmpty ? available : avatarList;
+    return pool[Random().nextInt(pool.length)];
+  }
+
+  static void addPlayerAvatar(String name, String avatar) {
+    playerAvatars[name] = avatar;
+  }
+
+  static String getAvatar(String name) {
+    return playerAvatars[name] ?? avatarList.first;
+  }
+
+  static void assignAvatarsFromPlayerList() {
+    final sorted = List<String>.from(playerNames)
+      ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+    for (int i = 0; i < sorted.length; i++) {
+      playerAvatars[sorted[i]] = avatarList[i % avatarList.length];
+    }
+  }
+  // =======================================
+
   static void resetGame() {
     playerNames.clear();
     playerScores.clear();
     playerReadyStatus.clear();
     survivors.clear();
+    eliminatedPlayers.clear();
+    playerAvatars.clear();
     currentPlayerName = "";
     currentRound = 1;
+  }
+
+  static void markEliminated(String name) {
+    if (!eliminatedPlayers.contains(name)) {
+      eliminatedPlayers.add(name);
+    }
+  }
+
+  static bool isEliminated(String name) {
+    return eliminatedPlayers.contains(name);
   }
 
   static void addPlayer(String name) {
@@ -62,7 +111,7 @@ class GameConfig {
     playerReadyStatus[name] = ready;
   }
 
-  // ✅ Smart updateScore - works for both single and multiplayer
+  //  Smart updateScore - works for both single and multiplayer
   static void updateScore(String name, int points) {
     if (isSinglePlayer()) {
       // Single player: accumulate points (add)
